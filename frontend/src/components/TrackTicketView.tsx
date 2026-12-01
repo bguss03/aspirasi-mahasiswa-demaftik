@@ -7,6 +7,23 @@ import {
   reviseAspiration,
 } from '../api/client'
 import type { Aspiration } from '../types/aspiration'
+import {
+  bodyCopy,
+  btn,
+  card,
+  cardTitle,
+  cn,
+  fieldError,
+  fieldGroup,
+  fieldHint,
+  fieldLabel,
+  input,
+  monoCode,
+  pageTitle,
+  sectionTitle,
+  textarea,
+  ticketChip,
+} from '../lib/ui'
 import { StatusBadge } from './StatusBadge'
 
 interface TrackTicketViewProps {
@@ -117,47 +134,47 @@ export function TrackTicketView({ initialCode, refreshKey, onRevised }: TrackTic
   const currentOrder = ticket ? (STAGE_ORDER[ticket.current_status] ?? 1) : 1
 
   return (
-    <section aria-labelledby="track-heading" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      <div className="nb-card" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+    <section aria-labelledby="track-heading" className="flex flex-col gap-5">
+      <div className={cn(card, 'flex flex-col gap-3.5')}>
         <div>
-          <h1 id="track-heading" className="page-title">
-            Cek Tiket &amp; Riwayat Advokasi
+          <h1 id="track-heading" className={pageTitle}>
+            Cek Tiket Pengaduan &amp; Aspirasi
           </h1>
-          <p className="body-copy" style={{ marginTop: '6px' }}>
+          <p className={cn(bodyCopy, 'mt-1.5')}>
             Masukkan nomor registrasi tiket untuk memeriksa tahap penanganan dan surat balasan resmi
             kampus.
           </p>
         </div>
 
-        <form className="search-row" onSubmit={handleSearch}>
-          <div style={{ flex: 1 }}>
+        <form className="flex flex-col gap-2 sm:flex-row sm:items-stretch" onSubmit={handleSearch}>
+          <div className="flex-1">
             <label htmlFor="ticket-lookup-input" className="sr-only">
               Nomor tiket aspirasi
             </label>
             <input
               id="ticket-lookup-input"
               type="text"
-              className="nb-input mono-code"
+              className={cn(input, 'tracking-[0.02em]')}
               placeholder="Contoh: ASP-2026-0418"
               value={queryCode}
               onChange={(e) => setQueryCode(e.target.value)}
             />
           </div>
-          <button type="submit" className="nb-btn nb-btn-ink">
+          <button type="submit" className={btn('ink')}>
             <Search size={16} strokeWidth={2.2} aria-hidden="true" />
             <span>Cari Tiket</span>
           </button>
         </form>
 
-        <div className="filter-strip" aria-label="Pilih tiket cepat">
-          <span className="field-hint" style={{ fontWeight: 700 }}>
+        <div className="flex flex-wrap items-center gap-2" aria-label="Pilih tiket cepat">
+          <span className={cn(fieldHint, 'font-bold')}>
             Tiket Tersedia:
           </span>
           {quickChips.map((code) => (
             <button
               key={code}
               type="button"
-              className={`nb-btn mono-code ${ticket?.ticket_code === code ? 'nb-btn-ink' : ''}`}
+              className={btn(ticket?.ticket_code === code ? 'ink' : 'default', monoCode)}
               onClick={() => {
                 setQueryCode(code)
                 void lookup(code)
@@ -170,20 +187,26 @@ export function TrackTicketView({ initialCode, refreshKey, onRevised }: TrackTic
       </div>
 
       {loading && (
-        <div className="nb-card" role="status" aria-live="polite">
-          <p className="mono-code" style={{ margin: 0, color: 'var(--text-muted)' }}>
+        <div className={card} role="status" aria-live="polite">
+          <p className={cn(monoCode, 'm-0 text-fg-muted')}>
             Memuat detail tiket {queryCode.toUpperCase()}...
           </p>
         </div>
       )}
 
       {!loading && error && (
-        <div className="nb-card moderation-alert-box" role="alert">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 800 }}>
+        <div
+          className={cn(
+            card,
+            'flex flex-col gap-1.5 border-rejected-border bg-rejected-bg p-3.5 text-rejected-text',
+          )}
+          role="alert"
+        >
+          <div className="flex items-center gap-2 font-extrabold">
             <AlertTriangle size={18} strokeWidth={2.2} aria-hidden="true" />
             <span>Tiket Tidak Ditemukan</span>
           </div>
-          <p className="body-copy" style={{ color: 'inherit' }}>
+          <p className={cn(bodyCopy, 'text-inherit')}>
             {error}
           </p>
         </div>
@@ -191,23 +214,14 @@ export function TrackTicketView({ initialCode, refreshKey, onRevised }: TrackTic
 
       {!loading && !error && ticket && (
         <>
-          <div className="nb-card" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            <div className="card-meta-row">
-              <span className="ticket-chip">{ticket.ticket_code}</span>
+          <div className={cn(card, 'flex flex-col gap-3')}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className={ticketChip}>{ticket.ticket_code}</span>
               <StatusBadge status={ticket.current_status} />
             </div>
-            <h2 className="section-title">{ticket.title}</h2>
-            <p className="body-copy">{ticket.description}</p>
-            <div
-              style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                gap: '12px',
-                fontSize: '0.8125rem',
-                fontWeight: 600,
-                color: 'var(--text-muted)',
-              }}
-            >
+            <h2 className={sectionTitle}>{ticket.title}</h2>
+            <p className={bodyCopy}>{ticket.description}</p>
+            <div className="flex flex-wrap gap-3 text-[0.8125rem] font-semibold text-fg-muted">
               <span>Kategori: {ticket.category}</span>
               <span>Lokasi: {ticket.location}</span>
               <span>Fakultas: {ticket.sender_faculty}</span>
@@ -216,72 +230,72 @@ export function TrackTicketView({ initialCode, refreshKey, onRevised }: TrackTic
           </div>
 
           {ticket.current_status === 'rejected' && (
-            <div className="nb-card" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <div className="moderation-alert-box">
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 800 }}>
+            <div className={cn(card, 'flex flex-col gap-4')}>
+              <div className="flex flex-col gap-1.5 border-2 border-rejected-border bg-rejected-bg p-3.5 text-rejected-text">
+                <div className="flex items-center gap-2 font-extrabold">
                   <AlertTriangle size={18} strokeWidth={2.2} aria-hidden="true" />
                   <span>Catatan Revisi Moderasi</span>
                 </div>
-                <p className="body-copy" style={{ color: 'inherit' }}>
+                <p className={cn(bodyCopy, 'text-inherit')}>
                   {ticket.moderation_note}
                 </p>
               </div>
 
-              <form onSubmit={handleRevise} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                <h3 className="card-title" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <form onSubmit={handleRevise} className="flex flex-col gap-3">
+                <h3 className={cn(cardTitle, 'flex items-center gap-2')}>
                   <Edit3 size={16} strokeWidth={2.2} aria-hidden="true" />
                   <span>Perbarui &amp; Kirim Ulang Laporan</span>
                 </h3>
                 {revError && (
-                  <p className="field-error" role="alert">
+                  <p className={fieldError} role="alert">
                     {revError}
                   </p>
                 )}
-                <div className="field-group">
-                  <label htmlFor="rev-title" className="field-label">
-                    Judul Aspirasi
+                <div className={fieldGroup}>
+                  <label htmlFor="rev-title" className={fieldLabel}>
+                    Judul Pengaduan / Aspirasi
                   </label>
                   <input
                     id="rev-title"
                     type="text"
-                    className="nb-input"
+                    className={input}
                     value={revTitle}
                     onChange={(e) => setRevTitle(e.target.value)}
                   />
                 </div>
-                <div className="field-group">
-                  <label htmlFor="rev-location" className="field-label">
+                <div className={fieldGroup}>
+                  <label htmlFor="rev-location" className={fieldLabel}>
                     Lokasi Spesifik
                   </label>
                   <input
                     id="rev-location"
                     type="text"
-                    className="nb-input"
+                    className={input}
                     value={revLocation}
                     onChange={(e) => setRevLocation(e.target.value)}
                   />
                 </div>
-                <div className="field-group">
-                  <label htmlFor="rev-desc" className="field-label">
+                <div className={fieldGroup}>
+                  <label htmlFor="rev-desc" className={fieldLabel}>
                     Kronologi (Tanpa Data Pribadi Pihak Ketiga)
                   </label>
                   <textarea
                     id="rev-desc"
-                    className="nb-textarea"
+                    className={textarea}
                     value={revDescription}
                     onChange={(e) => setRevDescription(e.target.value)}
                   />
                 </div>
-                <button type="submit" className="nb-btn nb-btn-primary" disabled={revising}>
+                <button type="submit" className={btn('primary')} disabled={revising}>
                   {revising ? 'Mengirim Revisi...' : 'Perbarui & Kirim Ulang'}
                 </button>
               </form>
             </div>
           )}
 
-          <div className="nb-card" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            <h2 className="section-title">Stepper Progres Advokasi (4 Tahap)</h2>
-            <div className="vertical-stepper">
+          <div className={cn(card, 'flex flex-col gap-4')}>
+            <h2 className={sectionTitle}>Stepper Progres Penanganan (4 Tahap)</h2>
+            <div className="flex flex-col gap-3">
               {STEPPER_STAGES.map((st, idx) => {
                 const stepNum = idx + 1
                 const matchingEv = [...(ticket.timeline ?? [])]
@@ -291,37 +305,41 @@ export function TrackTicketView({ initialCode, refreshKey, onRevised }: TrackTic
                 const isDone = isResolvedAll || (ticket.current_status !== 'rejected' && stepNum < currentOrder)
                 const isActive = !isResolvedAll && ticket.current_status !== 'rejected' && stepNum === currentOrder
 
-                let nodeClass = 'step-node'
-                if (isResolvedAll && st.key === 'resolved') nodeClass += ' resolved'
-                else if (isActive) nodeClass += ' active'
-                else if (isDone) nodeClass += ' done'
+                const nodeClass = cn(
+                  'flex h-8 w-8 items-center justify-center border-2 border-ink bg-surface-muted font-mono text-[0.8125rem] font-bold text-fg-muted',
+                  isResolvedAll && st.key === 'resolved'
+                    ? 'bg-resolved-text text-white'
+                    : isActive
+                      ? 'bg-accent text-on-accent'
+                      : isDone && 'bg-fg text-surface',
+                )
 
                 return (
-                  <div key={st.key} className="step-row">
+                  <div key={st.key} className="grid grid-cols-[32px_1fr] items-start gap-3">
                     <div className={nodeClass} aria-hidden="true">
                       {isDone ? <Check size={16} strokeWidth={2.5} /> : st.num}
                     </div>
-                    <div className={`step-body ${isActive ? 'active' : ''}`}>
-                      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '6px' }}>
-                        <strong
-                          style={{
-                            color: isActive ? 'var(--brand-accent-text)' : 'var(--text-primary)',
-                            fontSize: '0.9375rem',
-                          }}
-                        >
+                    <div
+                      className={cn(
+                        'flex flex-col gap-1 border-2 border-subtle bg-surface p-3',
+                        isActive && 'border-accent-text bg-accent-subtle shadow-[2px_2px_0px_var(--color-accent-text)]',
+                      )}
+                    >
+                      <div className="flex flex-wrap justify-between gap-1.5">
+                        <strong className={cn('text-[0.9375rem]', isActive ? 'text-accent-text' : 'text-fg')}>
                           {st.label}
                         </strong>
                         {matchingEv && (
-                          <span className="mono-code" style={{ color: 'var(--text-muted)' }}>
+                          <span className={cn(monoCode, 'text-fg-muted')}>
                             {formatWIB(matchingEv.created_at)}
                           </span>
                         )}
                       </div>
-                      <p className="body-copy" style={{ fontSize: '0.875rem' }}>
+                      <p className={cn(bodyCopy, 'text-sm leading-[1.6]')}>
                         {matchingEv ? matchingEv.note : st.fallback}
                       </p>
                       {matchingEv && (
-                        <span className="field-hint">Pelaksana: {matchingEv.actor}</span>
+                        <span className={fieldHint}>Pelaksana: {matchingEv.actor}</span>
                       )}
                     </div>
                   </div>
@@ -330,23 +348,15 @@ export function TrackTicketView({ initialCode, refreshKey, onRevised }: TrackTic
             </div>
 
             {ticket.official_response && (
-              <div className="official-response-box">
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    fontWeight: 800,
-                    color: 'var(--status-resolved-text)',
-                  }}
-                >
+              <div className="flex flex-col gap-2 border-2 border-ink bg-surface-muted p-3.5">
+                <div className="flex items-center gap-1.5 font-extrabold text-resolved-text">
                   <Check size={16} strokeWidth={2.5} aria-hidden="true" />
                   <span>
                     Tanggapan Resmi Kampus
                     {ticket.official_doc_ref ? ` (${ticket.official_doc_ref})` : ''}
                   </span>
                 </div>
-                <p className="body-copy" style={{ color: 'var(--text-primary)' }}>
+                <p className={cn(bodyCopy, 'text-fg')}>
                   {ticket.official_response}
                 </p>
               </div>
@@ -354,12 +364,12 @@ export function TrackTicketView({ initialCode, refreshKey, onRevised }: TrackTic
           </div>
 
           {ticket.timeline && ticket.timeline.length > 0 && (
-            <div className="nb-card" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              <h3 className="card-title">Log Audit Kronologis ({ticket.timeline.length} Catatan)</h3>
-              <ul style={{ margin: 0, paddingLeft: '18px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <div className={cn(card, 'flex flex-col gap-3')}>
+              <h3 className={cardTitle}>Log Audit Kronologis ({ticket.timeline.length} Catatan)</h3>
+              <ul className="m-0 flex list-disc flex-col gap-2 pl-4.5">
                 {ticket.timeline.map((ev) => (
-                  <li key={ev.id} style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>
-                    <strong style={{ color: 'var(--text-primary)' }}>{ev.title}</strong> ({formatWIB(ev.created_at)}, {ev.actor}): {ev.note}
+                  <li key={ev.id} className="text-sm text-fg-secondary">
+                    <strong className="text-fg">{ev.title}</strong> ({formatWIB(ev.created_at)}, {ev.actor}): {ev.note}
                   </li>
                 ))}
               </ul>

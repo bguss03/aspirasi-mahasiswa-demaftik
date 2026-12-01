@@ -1,5 +1,6 @@
 import { ArrowUp, Check, ChevronRight, Lock, MapPin, Shield } from 'lucide-react'
 import type { Aspiration } from '../types/aspiration'
+import { bodyCopy, btn, card, cardTitle, cn, ticketChip } from '../lib/ui'
 import { StatusBadge } from './StatusBadge'
 
 interface AspirationCardProps {
@@ -38,21 +39,12 @@ export function AspirationCard({
       : `Inisial ${item.sender_faculty}`
 
   return (
-    <article className="nb-card" aria-labelledby={`title-${item.ticket_code}`}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-        <div className="card-meta-row">
-          <div className="card-meta-left">
-            <span className="ticket-chip">{item.ticket_code}</span>
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '4px',
-                fontSize: '0.8125rem',
-                fontWeight: 600,
-                color: 'var(--text-secondary)',
-              }}
-            >
+    <article className={card} aria-labelledby={`title-${item.ticket_code}`}>
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={ticketChip}>{item.ticket_code}</span>
+            <span className="inline-flex items-center gap-1 text-[0.8125rem] font-semibold text-fg-secondary">
               {item.privacy_mode === 'anonymous' ? (
                 <Lock size={14} strokeWidth={2} aria-hidden="true" />
               ) : (
@@ -64,86 +56,63 @@ export function AspirationCard({
           <StatusBadge status={item.current_status} />
         </div>
 
-        <h2 id={`title-${item.ticket_code}`} className="card-title">
+        <h2 id={`title-${item.ticket_code}`} className={cardTitle}>
           {item.title}
         </h2>
 
-        <p className="body-copy">{item.description}</p>
+        <p className={bodyCopy}>{item.description}</p>
 
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: '12px',
-            fontSize: '0.8125rem',
-            fontWeight: 600,
-            color: 'var(--text-muted)',
-          }}
-        >
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+        <div className="flex flex-wrap gap-3 text-[0.8125rem] font-semibold text-fg-muted">
+          <span className="inline-flex items-center gap-1">
             <MapPin size={14} strokeWidth={2} aria-hidden="true" />
             <span>{item.location}</span>
           </span>
           <span>Kategori: {item.category}</span>
         </div>
 
-        <div className="mini-stepper">
-          <div className="mini-stepper-bars" aria-hidden="true">
+        <div className="flex flex-col gap-2 border-2 border-ink bg-surface-muted px-3 py-2.5">
+          <div className="grid grid-cols-4 gap-1.5" aria-hidden="true">
             {[1, 2, 3, 4].map((step) => {
-              let cls = 'mini-bar'
+              let cls = 'h-1.5 border border-ink bg-subtle'
               if (item.current_status === 'resolved') {
-                cls += ' resolved'
+                cls = cn(cls, 'bg-resolved-text')
               } else if (step < stageNum) {
-                cls += ' done'
+                cls = cn(cls, 'bg-fg')
               } else if (step === stageNum) {
-                cls += item.current_status === 'escalated' ? ' active' : ' done'
+                cls = cn(cls, item.current_status === 'escalated' ? 'bg-accent' : 'bg-fg')
               }
               return <div key={step} className={cls} />
             })}
           </div>
           <span
-            style={{
-              fontSize: '0.8125rem',
-              fontWeight: 700,
-              color:
-                item.current_status === 'escalated'
-                  ? 'var(--brand-accent-text)'
-                  : 'var(--text-primary)',
-            }}
+            className={cn(
+              'text-[0.8125rem] font-bold',
+              item.current_status === 'escalated' ? 'text-accent-text' : 'text-fg',
+            )}
           >
             {STAGE_CAPTION[item.current_status]}
           </span>
         </div>
 
         {item.official_response && (
-          <div className="official-response-box">
-            <div
-              style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                alignItems: 'center',
-                gap: '6px',
-                color: 'var(--status-resolved-text)',
-                fontSize: '0.8125rem',
-                fontWeight: 800,
-              }}
-            >
+          <div className="flex flex-col gap-2 border-2 border-ink bg-surface-muted p-3.5">
+            <div className="flex flex-wrap items-center gap-1.5 text-[0.8125rem] font-extrabold text-resolved-text">
               <Check size={15} strokeWidth={2.5} aria-hidden="true" />
               <span>
                 Tanggapan Resmi Kampus
                 {item.official_doc_ref ? ` (${item.official_doc_ref})` : ''}
               </span>
             </div>
-            <p className="body-copy" style={{ color: 'var(--text-primary)', fontSize: '0.875rem' }}>
+            <p className={cn(bodyCopy, 'text-sm text-fg')}>
               {item.official_response}
             </p>
           </div>
         )}
 
-        <div className="card-footer-row">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-subtle pt-2">
           <button
             type="button"
-            className={`nb-btn ${item.viewer_has_upvoted ? 'nb-btn-upvote-active' : ''}`}
+            className={btn(item.viewer_has_upvoted ? 'upvoteActive' : 'default')}
             onClick={() => onToggleUpvote(item.ticket_code)}
             disabled={isUpvoting}
             aria-pressed={item.viewer_has_upvoted}
@@ -156,7 +125,7 @@ export function AspirationCard({
 
           <button
             type="button"
-            className="nb-btn"
+            className={btn()}
             onClick={() => onTrackTicket(item.ticket_code)}
           >
             <span>Lacak Tiket</span>

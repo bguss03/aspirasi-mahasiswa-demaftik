@@ -4,7 +4,6 @@ import type {
   CreateAspirationPayload,
   ListAspirationsResponse,
   ReviseAspirationPayload,
-  UpdateStatusPayload,
   UpvoteResponse,
 } from '../types/aspiration'
 
@@ -72,7 +71,6 @@ export interface ListParams {
   category?: string
   q?: string
   sort?: 'newest' | 'popular'
-  includeRejected?: boolean
 }
 
 export function fetchAspirations(params: ListParams = {}): Promise<ListAspirationsResponse> {
@@ -80,7 +78,6 @@ export function fetchAspirations(params: ListParams = {}): Promise<ListAspiratio
   if (params.category && params.category !== 'Semua') sp.set('category', params.category)
   if (params.q && params.q.trim()) sp.set('q', params.q.trim())
   if (params.sort) sp.set('sort', params.sort)
-  if (params.includeRejected) sp.set('include_rejected', 'true')
   const qs = sp.toString()
   return request<ListAspirationsResponse>(`/aspirations${qs ? `?${qs}` : ''}`)
 }
@@ -111,19 +108,6 @@ export function reviseAspiration(
   const clean = encodeURIComponent(ticketCode.trim().toUpperCase())
   return request<Aspiration>(`/aspirations/${clean}/revise`, {
     method: 'PUT',
-    body: JSON.stringify(payload),
-  })
-}
-
-export function updateAspirationStatus(
-  ticketCode: string,
-  passcode: string,
-  payload: UpdateStatusPayload,
-): Promise<Aspiration> {
-  const clean = encodeURIComponent(ticketCode.trim().toUpperCase())
-  return request<Aspiration>(`/aspirations/${clean}/status`, {
-    method: 'PATCH',
-    headers: { 'X-Admin-Passcode': passcode },
     body: JSON.stringify(payload),
   })
 }

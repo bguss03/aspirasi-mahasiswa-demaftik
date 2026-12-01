@@ -73,16 +73,6 @@ export interface ReviseAspirationPayload {
   description: string
 }
 
-export interface UpdateStatusPayload {
-  status: AspirationStatus
-  title: string
-  note: string
-  actor: string
-  official_response: string
-  official_doc_ref: string
-  moderation_note: string
-}
-
 export interface UpvoteResponse {
   upvoted: boolean
   upvote_count: number

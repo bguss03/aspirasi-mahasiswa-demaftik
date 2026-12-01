@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ApiRequestError, fetchAspirations, toggleUpvote } from './api/client'
-import { AdminAdvocacyModal } from './components/AdminAdvocacyModal'
 import { FeedView } from './components/FeedView'
 import { Navbar, type ActiveView } from './components/Navbar'
 import { SubmitView } from './components/SubmitView'
@@ -22,7 +21,6 @@ export function App() {
   const [theme, setTheme] = useState<'light' | 'dark'>(getInitialTheme)
   const [activeView, setActiveView] = useState<ActiveView>('feed')
   const [selectedTicketCode, setSelectedTicketCode] = useState('ASP-2026-0418')
-  const [adminOpen, setAdminOpen] = useState(false)
   const [trackRefreshKey, setTrackRefreshKey] = useState(0)
 
   const [category, setCategory] = useState('Semua')
@@ -97,8 +95,8 @@ export function App() {
   }
 
   return (
-    <div className="app-shell">
-      <a href="#main-content" className="skip-link">
+    <div className="flex min-h-dvh flex-col">
+      <a href="#main-content" className="absolute top-2 -left-[9999px] z-[100] min-h-11 border-2 border-ink bg-fg px-4 py-3 font-bold text-surface no-underline focus:left-4">
         Lewati ke konten utama
       </a>
 
@@ -107,10 +105,9 @@ export function App() {
         theme={theme}
         onNavigate={handleNavigate}
         onToggleTheme={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
-        onOpenAdmin={() => setAdminOpen(true)}
       />
 
-      <main id="main-content" className="main-content">
+      <main id="main-content" className="mx-auto flex w-full max-w-measure flex-1 flex-col gap-5 px-4 pt-5 pb-[calc(88px+env(safe-area-inset-bottom))] sm:px-6 sm:pt-7 sm:pb-14 lg:px-4 lg:pt-8 lg:pb-16">
         {activeView === 'feed' && (
           <FeedView
             items={items}
@@ -150,16 +147,6 @@ export function App() {
           />
         )}
       </main>
-
-      <AdminAdvocacyModal
-        open={adminOpen}
-        onClose={() => setAdminOpen(false)}
-        onUpdated={(updated) => {
-          void loadFeed()
-          setSelectedTicketCode(updated.ticket_code)
-          setTrackRefreshKey((k) => k + 1)
-        }}
-      />
     </div>
   )
 }

@@ -1,0 +1,115 @@
+@import 'tailwindcss';
+
+/* Tema gelap diaktifkan lewat <html data-theme="dark"> (lihat App.tsx). */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-canvas: #f7f8fa;
+  --color-surface: #ffffff;
+  --color-surface-muted: #eef1f5;
+  --color-surface-hover: #e5e9f0;
+
+  --color-ink: #13171d;
+  --color-subtle: #94a3b8;
+  --color-shadow: #13171d;
+
+  --color-fg: #13171d;
+  --color-fg-secondary: #4b5666;
+  --color-fg-muted: #5a6679;
+
+  --color-accent: #bf500a;
+  --color-accent-hover: #9e3f04;
+  --color-accent-subtle: #fff4ec;
+  --color-accent-text: #9e3f04;
+  --color-on-accent: #ffffff;
+
+  --color-received-bg: #eef1f5;
+  --color-received-text: #334155;
+  --color-received-border: #13171d;
+  --color-verified-bg: #ebf3fa;
+  --color-verified-text: #1f4b70;
+  --color-verified-border: #1f4b70;
+  --color-escalated-bg: #fff4ec;
+  --color-escalated-text: #9e3f04;
+  --color-escalated-border: #9e3f04;
+  --color-resolved-bg: #ecf8f2;
+  --color-resolved-text: #115e3b;
+  --color-resolved-border: #115e3b;
+  --color-rejected-bg: #fdf0f0;
+  --color-rejected-text: #992222;
+  --color-rejected-border: #992222;
+
+  /* Bayangan keras khas neo-brutalism */
+  --shadow-sm: 2px 2px 0px var(--color-shadow);
+  --shadow-md: 4px 4px 0px var(--color-shadow);
+
+  --radius-control: 4px;
+  --container-measure: 680px;
+}
+
+@layer base {
+  [data-theme='dark'] {
+    --color-canvas: #0b0d11;
+    --color-surface: #13171f;
+    --color-surface-muted: #1b202b;
+    --color-surface-hover: #232a38;
+
+    --color-ink: #cbd5e1;
+    --color-subtle: #364052;
+    --color-shadow: #364052;
+
+    --color-fg: #f1f4f8;
+    --color-fg-secondary: #b0bccf;
+    --color-fg-muted: #8c9bb0;
+
+    --color-accent: #f59436;
+    --color-accent-hover: #e56f1a;
+    --color-accent-subtle: #2a1c14;
+    --color-accent-text: #f59b4e;
+    --color-on-accent: #0b0d11;
+
+    --color-received-bg: #1e2430;
+    --color-received-text: #cbd5e1;
+    --color-received-border: #64748b;
+    --color-verified-bg: #162433;
+    --color-verified-text: #7db4e8;
+    --color-verified-border: #7db4e8;
+    --color-escalated-bg: #2a1c14;
+    --color-escalated-text: #f59b4e;
+    --color-escalated-border: #f59b4e;
+    --color-resolved-bg: #132920;
+    --color-resolved-text: #5cd19c;
+    --color-resolved-border: #5cd19c;
+    --color-rejected-bg: #2b1719;
+    --color-rejected-text: #f58e8e;
+    --color-rejected-border: #f58e8e;
+  }
+
+  body {
+    @apply overflow-x-clip bg-canvas font-sans leading-normal text-fg;
+  }
+
+  a[href],
+  button,
+  summary,
+  select,
+  label[for],
+  [role='button'],
+  [role='tab'] {
+    @apply cursor-pointer;
+  }
+
+  button:disabled,
+  input:disabled,
+  select:disabled,
+  textarea:disabled {
+    @apply cursor-not-allowed opacity-55;
+  }
+
+  :focus-visible {
+    @apply outline-3 outline-offset-2 outline-accent;
+  }
+}

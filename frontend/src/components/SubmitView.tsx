@@ -2,6 +2,21 @@ import { AlertCircle, ArrowLeft, Check, Copy, FileText, Lock, Paperclip, Shield 
 import { useState } from 'react'
 import { ApiRequestError, createAspiration, saveTicketCode } from '../api/client'
 import type { Aspiration, AspirationCategory, PrivacyMode } from '../types/aspiration'
+import {
+  bodyCopy,
+  btn,
+  card,
+  cn,
+  fieldError,
+  fieldGroup,
+  fieldHint,
+  fieldLabel,
+  input,
+  monoCode,
+  pageTitle,
+  select,
+  textarea,
+} from '../lib/ui'
 
 const CATEGORIES: AspirationCategory[] = [
   'Fasilitas',
@@ -21,6 +36,13 @@ const FACULTIES = [
   'Fakultas MIPA',
   'Lintas Fakultas',
 ]
+
+function segLabel(active: boolean) {
+  return cn(
+    'flex min-h-11 items-center justify-center gap-2 rounded-control border-2 border-ink bg-surface-muted px-3 py-2 text-sm font-bold text-fg-secondary',
+    active && 'bg-fg text-surface shadow-sm',
+  )
+}
 
 interface SubmitViewProps {
   onBack: () => void
@@ -131,61 +153,47 @@ export function SubmitView({ onBack, onCreated, onTrackTicket }: SubmitViewProps
   }
 
   return (
-    <section aria-labelledby="submit-heading" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
-        <button type="button" className="nb-btn" onClick={onBack}>
+    <section aria-labelledby="submit-heading" className="flex flex-col gap-5">
+      <div className="flex items-center justify-between gap-3">
+        <button type="button" className={btn()} onClick={onBack}>
           <ArrowLeft size={16} strokeWidth={2.2} aria-hidden="true" />
-          <span>Kembali ke Aspirasi</span>
+          <span>Kembali ke Daftar Laporan</span>
         </button>
-        <span className="mono-code" style={{ color: 'var(--text-muted)' }}>
-          FORMULIR ADVOKASI
+        <span className={cn(monoCode, 'text-fg-muted')}>
+          FORMULIR PENGADUAN &amp; ASPIRASI
         </span>
       </div>
 
       {createdTicket ? (
-        <div className="success-receipt-box" role="status" aria-live="polite">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 800, fontSize: '1.125rem' }}>
+        <div
+          className="flex flex-col gap-3 border-2 border-resolved-border bg-resolved-bg p-5 text-resolved-text shadow-[4px_4px_0px_var(--color-resolved-border)]"
+          role="status"
+          aria-live="polite"
+        >
+          <div className="flex items-center gap-2 text-[1.125rem] font-extrabold">
             <Check size={20} strokeWidth={2.5} aria-hidden="true" />
-            <span>Aspirasi Berhasil Teregistrasi</span>
+            <span>Laporan Berhasil Teregistrasi</span>
           </div>
-          <p className="body-copy" style={{ color: 'inherit' }}>
-            Simpan kode tiket di bawah ini untuk memantau proses verifikasi dan tindak lanjut dari
-            Komisi Advokasi DPM/BEM.
+          <p className={cn(bodyCopy, 'text-inherit')}>
+            Simpan kode tiket di bawah ini untuk memantau proses verifikasi dan tindak lanjut
+            pengaduan atau aspirasi Anda.
           </p>
-          <div
-            style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '12px',
-              background: 'var(--bg-surface)',
-              border: '2px solid var(--border-ink)',
-              padding: '14px',
-            }}
-          >
+          <div className="flex flex-wrap items-center justify-between gap-3 border-2 border-ink bg-surface p-3.5">
             <div>
-              <div className="field-hint">Kode Tiket Anda</div>
-              <div
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '1.375rem',
-                  fontWeight: 800,
-                  color: 'var(--text-primary)',
-                }}
-              >
+              <div className={fieldHint}>Kode Tiket Anda</div>
+              <div className="font-mono text-[1.375rem] font-extrabold text-fg">
                 {createdTicket.ticket_code}
               </div>
             </div>
-            <button type="button" className="nb-btn" onClick={handleCopyCode}>
+            <button type="button" className={btn()} onClick={handleCopyCode}>
               {copied ? <Check size={16} strokeWidth={2.2} aria-hidden="true" /> : <Copy size={16} strokeWidth={2.2} aria-hidden="true" />}
               <span>{copied ? 'Tersalin' : 'Salin Kode'}</span>
             </button>
           </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
+          <div className="flex flex-wrap gap-3">
             <button
               type="button"
-              className="nb-btn nb-btn-primary"
+              className={btn('primary')}
               onClick={() => onTrackTicket(createdTicket.ticket_code)}
             >
               <FileText size={16} strokeWidth={2.2} aria-hidden="true" />
@@ -193,7 +201,7 @@ export function SubmitView({ onBack, onCreated, onTrackTicket }: SubmitViewProps
             </button>
             <button
               type="button"
-              className="nb-btn"
+              className={btn()}
               onClick={() => {
                 setCreatedTicket(null)
                 setTitle('')
@@ -207,32 +215,35 @@ export function SubmitView({ onBack, onCreated, onTrackTicket }: SubmitViewProps
           </div>
         </div>
       ) : (
-        <form className="nb-card" onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+        <form className={cn(card, 'flex flex-col gap-5')} onSubmit={handleSubmit} noValidate>
           <div>
-            <h1 id="submit-heading" className="page-title">
-              Kirim Aspirasi Baru
+            <h1 id="submit-heading" className={pageTitle}>
+              Kirim Pengaduan &amp; Aspirasi
             </h1>
-            <p className="body-copy" style={{ marginTop: '6px' }}>
+            <p className={cn(bodyCopy, 'mt-1.5')}>
               Identitas NIM hanya dihash untuk validasi mahasiswa aktif dan tidak pernah ditampilkan
               ke publik.
             </p>
           </div>
 
           {formError && (
-            <div className="moderation-alert-box" role="alert">
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 800 }}>
+            <div
+              className="flex flex-col gap-1.5 border-2 border-rejected-border bg-rejected-bg p-3.5 text-rejected-text"
+              role="alert"
+            >
+              <div className="flex items-center gap-2 font-extrabold">
                 <AlertCircle size={18} strokeWidth={2.2} aria-hidden="true" />
                 <span>{formError}</span>
               </div>
             </div>
           )}
 
-          <fieldset style={{ border: 0, padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <legend className="field-label" style={{ marginBottom: '6px' }}>
+          <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+            <legend className={cn(fieldLabel, 'mb-1.5')}>
               Mode Tampilan Identitas Publik
             </legend>
-            <div className="segmented-grid">
-              <label className={`nb-seg-label ${privacyMode === 'anonymous' ? 'active' : ''}`} htmlFor="priv-anon">
+            <div className="grid grid-cols-2 gap-2">
+              <label className={segLabel(privacyMode === 'anonymous')} htmlFor="priv-anon">
                 <input
                   id="priv-anon"
                   type="radio"
@@ -246,7 +257,7 @@ export function SubmitView({ onBack, onCreated, onTrackTicket }: SubmitViewProps
                 <span>Anonim Terenkripsi</span>
               </label>
 
-              <label className={`nb-seg-label ${privacyMode === 'faculty_initial' ? 'active' : ''}`} htmlFor="priv-fac">
+              <label className={segLabel(privacyMode === 'faculty_initial')} htmlFor="priv-fac">
                 <input
                   id="priv-fac"
                   type="radio"
@@ -262,36 +273,36 @@ export function SubmitView({ onBack, onCreated, onTrackTicket }: SubmitViewProps
             </div>
           </fieldset>
 
-          <div className="form-two-col">
-            <div className="field-group">
-              <label htmlFor="student-id-input" className="field-label">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className={fieldGroup}>
+              <label htmlFor="student-id-input" className={fieldLabel}>
                 NIM / ID Mahasiswa SSO
               </label>
               <input
                 id="student-id-input"
                 type="text"
-                className="nb-input mono-code"
+                className={cn(input, 'tracking-[0.02em]')}
                 placeholder="Contoh: 2306123456"
                 value={studentId}
                 onChange={(e) => setStudentId(e.target.value)}
                 aria-invalid={Boolean(fieldErrors.student_id)}
               />
               {fieldErrors.student_id ? (
-                <p className="field-error" role="alert">
+                <p className={fieldError} role="alert">
                   {fieldErrors.student_id}
                 </p>
               ) : (
-                <p className="field-hint">Disimpan sebagai hash SHA-256 tergarami.</p>
+                <p className={fieldHint}>Disimpan sebagai hash SHA-256 tergarami.</p>
               )}
             </div>
 
-            <div className="field-group">
-              <label htmlFor="faculty-select" className="field-label">
+            <div className={fieldGroup}>
+              <label htmlFor="faculty-select" className={fieldLabel}>
                 Fakultas Asal
               </label>
               <select
                 id="faculty-select"
-                className="nb-select"
+                className={select}
                 value={faculty}
                 onChange={(e) => setFaculty(e.target.value)}
                 aria-invalid={Boolean(fieldErrors.sender_faculty)}
@@ -303,21 +314,21 @@ export function SubmitView({ onBack, onCreated, onTrackTicket }: SubmitViewProps
                 ))}
               </select>
               {fieldErrors.sender_faculty && (
-                <p className="field-error" role="alert">
+                <p className={fieldError} role="alert">
                   {fieldErrors.sender_faculty}
                 </p>
               )}
             </div>
           </div>
 
-          <div className="form-two-col">
-            <div className="field-group">
-              <label htmlFor="category-select" className="field-label">
-                Kategori Advokasi
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className={fieldGroup}>
+              <label htmlFor="category-select" className={fieldLabel}>
+                Kategori Laporan
               </label>
               <select
                 id="category-select"
-                className="nb-select"
+                className={select}
                 value={category}
                 onChange={(e) => setCategory(e.target.value as AspirationCategory)}
               >
@@ -329,84 +340,87 @@ export function SubmitView({ onBack, onCreated, onTrackTicket }: SubmitViewProps
               </select>
             </div>
 
-            <div className="field-group">
-              <label htmlFor="location-input" className="field-label">
+            <div className={fieldGroup}>
+              <label htmlFor="location-input" className={fieldLabel}>
                 Lokasi / Unit Terkait
               </label>
               <input
                 id="location-input"
                 type="text"
-                className="nb-input"
+                className={input}
                 placeholder="Contoh: Gedung Kuliah Bersama Lt. 2"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 aria-invalid={Boolean(fieldErrors.location)}
               />
               {fieldErrors.location && (
-                <p className="field-error" role="alert">
+                <p className={fieldError} role="alert">
                   {fieldErrors.location}
                 </p>
               )}
             </div>
           </div>
 
-          <div className="field-group">
-            <label htmlFor="title-input" className="field-label">
-              Judul Aspirasi
+          <div className={fieldGroup}>
+            <label htmlFor="title-input" className={fieldLabel}>
+              Judul Pengaduan / Aspirasi
             </label>
             <input
               id="title-input"
               type="text"
-              className="nb-input"
+              className={input}
               placeholder="Ringkasan masalah secara spesifik dan jelas (min. 10 karakter)"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               aria-invalid={Boolean(fieldErrors.title)}
             />
             {fieldErrors.title && (
-              <p className="field-error" role="alert">
+              <p className={fieldError} role="alert">
                 {fieldErrors.title}
               </p>
             )}
           </div>
 
-          <div className="field-group">
-            <label htmlFor="description-input" className="field-label">
+          <div className={fieldGroup}>
+            <label htmlFor="description-input" className={fieldLabel}>
               Kronologi &amp; Usulan Tindak Lanjut
             </label>
             <textarea
               id="description-input"
-              className="nb-textarea"
+              className={textarea}
               placeholder="Uraikan fakta kejadian, dampak yang dirasakan mahasiswa, dan solusi yang diharapkan (min. 20 karakter)..."
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               aria-invalid={Boolean(fieldErrors.description)}
             />
             {fieldErrors.description && (
-              <p className="field-error" role="alert">
+              <p className={fieldError} role="alert">
                 {fieldErrors.description}
               </p>
             )}
           </div>
 
-          <div className="field-group">
-            <label htmlFor="attachment-input" className="field-label">
+          <div className={fieldGroup}>
+            <label htmlFor="attachment-input" className={fieldLabel}>
               Bukti Pendukung (Opsional, Foto atau PDF maks. 5 MB)
             </label>
             <input
               id="attachment-input"
               type="file"
               accept=".jpg,.jpeg,.png,.pdf"
-              className="nb-input"
+              className={cn(
+                input,
+                'file:mr-3 file:cursor-pointer file:rounded-control file:border-2 file:border-ink file:bg-surface-muted file:px-3 file:py-1 file:text-xs file:font-bold file:text-fg',
+              )}
               onChange={handleFileChange}
             />
             {attachmentError && (
-              <p className="field-error" role="alert">
+              <p className={fieldError} role="alert">
                 {attachmentError}
               </p>
             )}
             {attachmentName && (
-              <p className="field-hint" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <p className={cn(fieldHint, 'flex items-center gap-1.5')}>
                 <Paperclip size={14} strokeWidth={2} aria-hidden="true" />
                 <span>Berkas terlampir: {attachmentName}</span>
               </p>
@@ -415,11 +429,10 @@ export function SubmitView({ onBack, onCreated, onTrackTicket }: SubmitViewProps
 
           <button
             type="submit"
-            className="nb-btn nb-btn-primary nb-btn-full"
-            style={{ minHeight: '48px', fontSize: '0.9375rem' }}
+            className={btn('primary', 'min-h-12 w-full text-[0.9375rem]')}
             disabled={submitting}
           >
-            {submitting ? 'Mengirim ke Sistem Tiket...' : 'Kirim Aspirasi'}
+            {submitting ? 'Mengirim ke Sistem Tiket...' : 'Kirim Pengaduan / Aspirasi'}
           </button>
         </form>
       )}
